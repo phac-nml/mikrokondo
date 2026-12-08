@@ -44,17 +44,17 @@ workflow QC_ASSEMBLIES {
 
     // TODO need to add in QC message channel so failed messages are collated together
     pre_checked_data = seqkit_stats_checked.passed.map{
-        meta, contigs, reads, contig_length -> tuple(meta, contigs, reads)
+        meta, contigs, reads, _contig_length -> tuple(meta, contigs, reads)
     }
 
     assemblies = pre_checked_data.map{
-        meta, contigs, reads -> tuple(meta, contigs)
+        meta, contigs, _reads -> tuple(meta, contigs)
       }
 
     quast_data = QUAST(pre_checked_data)
     versions = versions.mix(quast_data.versions)
     reports = reports.mix(quast_data.quast_table.map{
-        meta, report, contigs -> tuple(meta, params.quast, report)
+        meta, report, _contigs -> tuple(meta, params.quast, report)
     })
 
     min_length = Channel.value(params.quast.min_contig_length)
@@ -64,9 +64,6 @@ workflow QC_ASSEMBLIES {
         versions = versions.mix(filtered_contigs.versions)
         assemblies = filtered_contigs.filtered_sequences
     }
-
-
-
 
     if(!params.skip_checkm){
       def ch_checkmdb = null

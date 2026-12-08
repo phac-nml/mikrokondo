@@ -21,6 +21,10 @@ include { SUBTYPE_GENOME } from '../subworkflows/local/subtype_genome.nf'
 include { SPLIT_METAGENOMIC } from '../subworkflows/local/split_metagenomic.nf'
 include { LOCIDEX } from '../subworkflows/local/locidex.nf'
 
+include { MINIMAP2_INDEX } from "../modules/local/minimap2_index.nf"
+include { MINIMAP2_MAP } from "../modules/local/minimap2_map.nf"
+include { MASK_ASSEMBLY } from "../modules/local/mask_assembly.nf"
+
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     RUN MAIN WORKFLOW
@@ -77,6 +81,7 @@ workflow POST_ASSEMBLY {
     divided_samples = SPLIT_METAGENOMIC(metagenomic_samples.metagenomic)
     // TODO when output is formalized mix this info back in
 
+    // TODO: need to have the assembly being QC'd masked first
     ch_final_assembly = metagenomic_samples.isolate.mix(divided_samples.divided_contigs.map{
         meta, contigs -> tuple(meta, contigs, []) // empty brackets as no reads to add
     })
@@ -93,6 +98,20 @@ workflow POST_ASSEMBLY {
 
 
     ch_filtered_contigs = QC_ASSEMBLY.out.contigs_out
+    ch_speciation = Channel.empty()
+    top_hit = channel.empty()
+    if(!params.skip_species_classification){
+        // Need to move DETERMINE_SPECIES into the QC Assemblies workflow
+        ch_speciation = DETERMINE_SPECIES(ch_filtered_contigs)
+        // Have parameters for masking returned from the Determins species workflow
+        top_hit = ch_speciation.top_hit
+        ch_versions = ch_versions.mix(ch_speciation.versions)
+        ch_reports = ch_reports.mix(ch_speciation.reports)
+
+    }else{
+        log.info "Skipping running of Kraken2 or mash for speciation"
+    }
+
     // Masking is controlled by a predicate in the config, if it is enabled
     // and speciation is selected then organism specific settings will be used
     // otherwise a global setting can be used. Need to allow for the masking if
@@ -101,20 +120,30 @@ workflow POST_ASSEMBLY {
     //
     // While more computationally intesive it is probably better to just map the reads again
     // as mapping is done with the same settings for every assembly.
-    ch_contigs_reads = final_assembly.join(ch_cleaned_reads)
-
-
-    ch_speciation = Channel.empty()
-    top_hit = channel.empty()
-    if(!params.skip_species_classification){
-        ch_speciation = DETERMINE_SPECIES(ch_filtered_contigs)
-        top_hit = ch_speciation.top_hit
-        ch_versions = ch_versions.mix(ch_speciation.versions)
-        ch_reports = ch_reports.mix(ch_speciation.reports)
-
-    }else{
-        log.info "Skipping running of Kraken2 or mash for speciation"
+    // Joined reads
+    if(!params.skip_assembly_masking){
+        ch_minimap2_idx = MINIMAP2_INDEX(ch_filtered_contigs)
+        ch_versions.mix(ch_minimap2_idx.versions)
+        ch_reads_idx = ch_cleaned_reads.join(ch_minimap2_idx.index)
+        output_paf = Channel.value(false)
+        ch_minimap2_mapped = MINIMAP2_MAP(ch_reads_idx.join(ch_filtered_contigs), output_paf)
+        ch_mapped_data = ch_minimap2_mapped.mapped_data.map {
+            meta, _reads, sam, contigs -> tuple(meta, contigs, sam)
+        }
+        // May need to add a process to convert sam to sorted bam
+        // if species classification skipped can use the default settings for masking
+        if(params.skip_species_classification){
+           ch_mapped_data = ch_mapped_data.map {
+               meta, contigs, sam -> tuple(meta, contigs, sam, []) // default no tophit value
+           }
+        }else{
+            // Need to get specific parameters here
+            ch_mapped_data = ch_mapped_data.join(top_hit)
+        }
+        masked_data = MASK_ASSEMBLY(ch_mapped_data)
+        ch_filtered_contigs = masked_data.output_assembly
     }
+
 
     //if(!params.skip_subtyping && !params.run_kraken && !params.skip_species_classification){
     if(!params.skip_subtyping && !params.skip_species_classification){
