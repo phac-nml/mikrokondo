@@ -7,34 +7,6 @@ include { CHECKM2_DOWNLOAD } from "../../modules/local/checkm2_download.nf"
 include { MLST } from "../../modules/local/mlst.nf"
 
 
-process PUBLISH_FINAL_ASSEMBLIES {
-    tag "$meta.id"
-    label "process_low"
-    container "${workflow.containerEngine == 'singularity' || workflow.containerEngine == 'apptainer' ? task.ext.parameters.get('singularity') : task.ext.parameters.get('docker')}"
-
-
-    input:
-    tuple val(meta), path(contigs)
-
-    output:
-    tuple val(meta), path("*/*"), emit: final_assembly
-    path "versions.yml", emit: versions
-
-    script:
-    """
-    mkdir ${meta.sample}
-    for i in ${contigs.join(" ")}
-    do
-        mv \$i ${meta.sample}/
-    done
-
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        mkdir: \$(echo \$(cat --version 2>&1) | sed 's/^.*coreutils) //; s/ .*\$//')
-        mv: \$(echo \$(touch --version 2>&1) | sed 's/^.*coreutils) //; s/ .*\$//')
-    END_VERSIONS
-    """
-}
 
 workflow QC_ASSEMBLIES {
     take:
@@ -88,15 +60,13 @@ workflow QC_ASSEMBLIES {
     min_length = Channel.value(params.quast.min_contig_length)
 
     if(!params.skip_length_filtering_contigs){
-        filterd_contigs = SEQKIT_FILTER(assemblies, min_length)
-        versions = versions.mix(filterd_contigs.versions)
-        assemblies = filterd_contigs.filtered_sequences
+        filtered_contigs = SEQKIT_FILTER(assemblies, min_length)
+        versions = versions.mix(filtered_contigs.versions)
+        assemblies = filtered_contigs.filtered_sequences
     }
 
 
 
-    pub_final_assembly = PUBLISH_FINAL_ASSEMBLIES(assemblies)
-    versions = versions.mix(pub_final_assembly.versions)
 
     if(!params.skip_checkm){
       def ch_checkmdb = null

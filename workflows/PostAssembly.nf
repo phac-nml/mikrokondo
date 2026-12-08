@@ -28,6 +28,34 @@ include { LOCIDEX } from '../subworkflows/local/locidex.nf'
 */
 
 
+process PUBLISH_FINAL_ASSEMBLIES {
+    tag "$meta.id"
+    label "process_low"
+    container "${workflow.containerEngine == 'singularity' || workflow.containerEngine == 'apptainer' ? task.ext.parameters.get('singularity') : task.ext.parameters.get('docker')}"
+
+
+    input:
+    tuple val(meta), path(contigs)
+
+    output:
+    tuple val(meta), path("*/*"), emit: final_assembly
+    path "versions.yml", emit: versions
+
+    script:
+    """
+    mkdir ${meta.sample}
+    for i in ${contigs.join(" ")}
+    do
+        mv \$i ${meta.sample}/
+    done
+
+    cat <<-END_VERSIONS > versions.yml
+    "${task.process}":
+        mkdir: \$(echo \$(cat --version 2>&1) | sed 's/^.*coreutils) //; s/ .*\$//')
+        mv: \$(echo \$(touch --version 2>&1) | sed 's/^.*coreutils) //; s/ .*\$//')
+    END_VERSIONS
+    """
+}
 
 // TODO add in read binning for metagenomic workflow afterwards
 
@@ -65,6 +93,16 @@ workflow POST_ASSEMBLY {
 
 
     ch_filtered_contigs = QC_ASSEMBLY.out.contigs_out
+    // Masking is controlled by a predicate in the config, if it is enabled
+    // and speciation is selected then organism specific settings will be used
+    // otherwise a global setting can be used. Need to allow for the masking if
+    // assembly QC is skipped as well. As we need a same file that is generated,
+    // and a mapped file is not passed out of pilon either.
+    //
+    // While more computationally intesive it is probably better to just map the reads again
+    // as mapping is done with the same settings for every assembly.
+    ch_contigs_reads = final_assembly.join(ch_cleaned_reads)
+
 
     ch_speciation = Channel.empty()
     top_hit = channel.empty()
@@ -100,6 +138,9 @@ workflow POST_ASSEMBLY {
             log.info "Skipping locidex since there is no '--override_allele_scheme' set and '--skip_species_classification' is enabled"
         }
     }
+
+    pub_final_assembly = PUBLISH_FINAL_ASSEMBLIES(ch_filtered_contigs)
+    ch_versions = ch_versions.mix(pub_final_assembly.versions)
 
     ANNOTATE_GENOMES(ch_filtered_contigs, top_hit)
     ch_reports = ch_reports.mix(ANNOTATE_GENOMES.out.reports)
