@@ -49,11 +49,15 @@ workflow QC_ASSEMBLIES {
     if(!params.skip_assembly_masking){
         metagenomic_samples_split = assembled_reads.branch{ it ->
             metagenomic: it[0].metagenomic
+            assembly: it[0].assembly
             isolate: true
         }
 
         metagenomic_samples_split.metagenomic.subscribe {
-            it -> log.info "Assembly masking is not supported for ${it[0].id} as sample is metagenomic."
+            it -> log.info "Masking of metagenomic assembly is not supported for sample: ${it[0].id}."
+        }
+        metagenomic_samples_split.assembly.subscribe {
+            it -> log.info "Masking of assembly without reads is not supported for sample: ${it[0].id}."
         }
 
         ch_minimap2_idx = MINIMAP2_INDEX(metagenomic_samples_split.isolate.map{
@@ -86,7 +90,7 @@ workflow QC_ASSEMBLIES {
             meta, masked, _unmasked_contigs, reads -> tuple(meta, masked, reads)
         }
         // Add isolates back in
-        assembled_reads = metagenomic_samples_split.metagenomic.mix(assembled_reads)
+        assembled_reads = metagenomic_samples_split.metagenomic.mix(assembled_reads).mix(metagenomic_samples_split.assembly)
 
     }
 
