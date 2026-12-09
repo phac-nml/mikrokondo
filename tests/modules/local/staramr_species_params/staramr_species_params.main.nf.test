@@ -59,7 +59,7 @@ nextflow_process {
                 outdir = "$outputDir"
                 max_cpus = 4
                 max_memory = '6.GB'
-            
+
 
 
             }

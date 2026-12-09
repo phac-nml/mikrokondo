@@ -1920,7 +1920,7 @@ nextflow_pipeline {
         }
     }
 
-    
+
 test("Test species specific staramr parameters") {
         tag "staramr_species_params"
 
@@ -2037,13 +2037,13 @@ test("Test species specific staramr parameters") {
             assert combined_stdout.contains("JSON did not match schema") == false
 
             // Check the commandline parameters for starAMR
-            
+
             // escherichia_coli
             assert path("$outputDir/Assembly/Annotation/StarAMR/ecoli_GCA_000947975/ecoli_GCA_000947975.settings.staramr.annotation.txt").exists()
             def escherichia_settings = new File("$outputDir/Assembly/Annotation/StarAMR/ecoli_GCA_000947975/ecoli_GCA_000947975.settings.staramr.annotation.txt")
             def escherichia_cmd = escherichia_settings.readLines().get(0)
             assert escherichia_cmd == "command_line                  = /usr/local/bin/staramr search --minimum-contig-length 300 --minimum-N50-value 10000 --unacceptable-number-contigs 1000 --pid-threshold 98 --percent-length-overlap-plasmidfinder 60 --pointfinder-organism escherichia_coli --genome-size-lower-bound 4500000 --genome-size-upper-bound 6000000 --percent-length-overlap-resfinder 52 --percent-length-overlap-pointfinder 95 -o ecoli_GCA_000947975 ecoli_GCA_000947975.filtered.fasta"
-            
+
             // listeria (has no species parameters and is a fallthrough example)
             assert path("$outputDir/Assembly/Annotation/StarAMR/listeria_GCF_000196035/listeria_GCF_000196035.settings.staramr.annotation.txt").exists()
             def listeria_settings = new File("$outputDir/Assembly/Annotation/StarAMR/listeria_GCF_000196035/listeria_GCF_000196035.settings.staramr.annotation.txt")
@@ -2109,6 +2109,6 @@ test("Test species specific staramr parameters") {
             assert listeria_metadata."StarAMR Number of Contigs Greater Than Or Equal To 300 bp" == "1"
             assert listeria_metadata."StarAMR Quality Module Feedback" == "Genome length is not within the acceptable length range [4000000,6000000]"
         }
-    }    
+    }
 
 }
