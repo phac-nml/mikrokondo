@@ -5,7 +5,12 @@ include { SEQKIT_FILTER } from "../../modules/local/seqkit_filter.nf"
 include { CHECKM2 } from "../../modules/local/checkm2.nf"
 include { CHECKM2_DOWNLOAD } from "../../modules/local/checkm2_download.nf"
 include { MLST } from "../../modules/local/mlst.nf"
+include { MINIMAP2_INDEX } from "../../modules/local/minimap2_index.nf"
+include { MINIMAP2_MAP } from "../../modules/local/minimap2_map.nf"
+include { MASK_ASSEMBLY } from "../../modules/local/mask_assembly.nf"
 
+// TODO validate this does not cause issues in speciation
+include { DETERMINE_SPECIES } from '../../subworkflows/local/determine_species'
 
 
 workflow QC_ASSEMBLIES {
@@ -14,15 +19,82 @@ workflow QC_ASSEMBLIES {
 
 
     main:
-
     versions = Channel.empty()
     reports = Channel.empty()
+
+    top_hit = channel.empty()
+    if(!params.skip_species_classification){
+        // Need to move DETERMINE_SPECIES into the QC Assemblies workflow
+        ch_speciation = DETERMINE_SPECIES(assembled_reads.map{
+            meta, contigs, _reads -> tuple(meta, contigs)
+        })
+        // Have parameters for masking returned from the Determins species workflow
+        top_hit = ch_speciation.top_hit
+        versions = versions.mix(ch_speciation.versions)
+        reports = reports.mix(ch_speciation.reports)
+
+    }else{
+        log.info "Skipping running of Kraken2 or mash for speciation"
+    }
+
+    // Masking is controlled by a predicate in the config, if it is enabled
+    // and speciation is selected then organism specific settings will be used
+    // otherwise a global setting can be used. Need to allow for the masking if
+    // assembly QC is skipped as well. As we need a same file that is generated,
+    // and a mapped file is not passed out of pilon either.
+    //
+    // While more computationally intesive it is probably better to just map the reads again
+    // as mapping is done with the same settings for every assembly.
+    // Joined reads
+    if(!params.skip_assembly_masking){
+        metagenomic_samples_split = assembled_reads.branch{ it ->
+            metagenomic: it[0].metagenomic
+            isolate: true
+        }
+
+        metagenomic_samples_split.metagenomic.subscribe {
+            it -> log.info "Assembly masking is not supported for ${it[0].id} as sample is metagenomic."
+        }
+
+        ch_minimap2_idx = MINIMAP2_INDEX(metagenomic_samples_split.isolate.map{
+                meta,  contigs, _reads -> tuple(meta, contigs)
+            })
+        versions.mix(ch_minimap2_idx.versions)
+
+        reads_contig_idx = assembled_reads.join(ch_minimap2_idx.index).map{
+            meta, contigs, reads, index -> tuple(meta, reads, index, contigs)
+        }
+
+        output_paf = Channel.value(false)
+        ch_minimap2_mapped = MINIMAP2_MAP(reads_contig_idx, output_paf)
+        ch_mapped_data = ch_minimap2_mapped.mapped_data.map {
+            meta, _reads, sam, contigs -> tuple(meta, contigs, sam)
+        }
+        // May need to add a process to convert sam to sorted bam
+        // if species classification skipped can use the default settings for masking
+        if(params.skip_species_classification){
+           ch_mapped_data = ch_mapped_data.map {
+               meta, contigs, sam -> tuple(meta, contigs, sam, []) // default no tophit value
+           }
+        }else{
+            // Need to get specific parameters here
+            ch_mapped_data = ch_mapped_data.join(top_hit)
+        }
+
+        masked_data = MASK_ASSEMBLY(ch_mapped_data)
+        assembled_reads = masked_data.output_assembly.join(metagenomic_samples_split.isolate).map{
+            meta, masked, _unmasked_contigs, reads -> tuple(meta, masked, reads)
+        }
+        // Add isolates back in
+        assembled_reads = metagenomic_samples_split.metagenomic.mix(assembled_reads)
+
+    }
 
     seqkit_stats = SEQKIT_STATS(assembled_reads)
 
     versions = versions.mix(seqkit_stats.versions)
     reports = reports.mix(seqkit_stats.stats.map{
-        meta, contigs, reads, report -> tuple(meta, params.seqkit, report)
+        meta, _contigs, _reads, report -> tuple(meta, params.seqkit, report)
     })
 
     seqkit_stats_checked = seqkit_stats.stats.map{
@@ -51,6 +123,8 @@ workflow QC_ASSEMBLIES {
         meta, contigs, _reads -> tuple(meta, contigs)
       }
 
+      // TODO need to add to docs that the Ns in the quast output maybe different after
+      // length filtering as it occurs afterwards
     quast_data = QUAST(pre_checked_data)
     versions = versions.mix(quast_data.versions)
     reports = reports.mix(quast_data.quast_table.map{
@@ -101,6 +175,7 @@ workflow QC_ASSEMBLIES {
     emit:
     contigs_out = assemblies
     quast_data = quast_data.quast_table
+    top_hit = top_hit
     reports = reports
     versions = versions
 }

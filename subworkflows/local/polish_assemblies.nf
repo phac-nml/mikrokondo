@@ -2,8 +2,6 @@
 
 //include { PILON_POLISH } from "../../modules/local/pilon_polish"
 include { PILON_ITER } from "../../modules/local/pilon_polisher.nf"
-include { MINIMAP2_INDEX } from "../../modules/local/minimap2_index.nf"
-include { MINIMAP2_MAP } from "../../modules/local/minimap2_map.nf"
 include { SAM_TO_BAM } from "../../modules/local/sam_to_bam.nf"
 include { MEDAKA_POLISH } from "../../modules/local/medaka_polish.nf"
 
@@ -40,4 +38,3 @@ workflow POLISH_ASSEMBLIES{
     assemblies = ch_fasta_reads
     versions = versions
 }
-

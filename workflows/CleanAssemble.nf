@@ -21,7 +21,6 @@ include { DETERMINE_SPECIES } from '../subworkflows/local/determine_species'
 include { POLISH_ASSEMBLIES } from '../subworkflows/local/polish_assemblies'
 include { HYBRID_ASSEMBLY } from '../subworkflows/local/hybrid_assembly'
 include { ANNOTATE_GENOMES } from '../subworkflows/local/annotate_genomes.nf'
-include { SUBTYPE_GENOME } from '../subworkflows/local/subtype_genome.nf'
 
 
 //

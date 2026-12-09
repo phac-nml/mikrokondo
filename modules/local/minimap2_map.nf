@@ -12,7 +12,7 @@ process MINIMAP2_MAP {
     val paf_out
 
     output:
-    tuple val(meta), path(reads), path("*{${params.minimap2.mapped_paf_ext},${params.minimap2.mapped_sam_ext}}"), path(contigs), emit: mapped_data
+    tuple val(meta), path(reads), path("*{${params.minimap2.mapped_paf_ext},${params.minimap2.mapped_bam_ext}}"), path(contigs), emit: mapped_data
     path "versions.yml", emit: versions
 
     script:
@@ -35,12 +35,13 @@ process MINIMAP2_MAP {
     }
 
 
-    def mapped_ext = paf_out ? ".paf" : ".sam"
+    def mapped_ext = paf_out ? ".paf" : ".bam"
     args = paf_out ? args : args + " -a"
-    //def reads_in = meta.single_end ? "$reads" : "${reads[0]} ${reads[1]}"
     def reads_in = reads.size() ? "$reads" : "${reads[0]} ${reads[1]}"
+
+    output_args = paf_out ? " > ${meta.id}${mapped_ext}" : "| samtools sort -o ${meta.id}${mapped_ext} --reference ${contigs} -"
     """
-    minimap2 $mapping_setting $args $index $reads_in > ${meta.id}${mapped_ext}
+    minimap2 $mapping_setting $args $index $reads_in $output_args
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
         minimap2: \$(minimap2 --version 2>&1)

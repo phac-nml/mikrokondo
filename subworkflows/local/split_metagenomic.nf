@@ -23,6 +23,7 @@ workflow SPLIT_METAGENOMIC {
     contigs.subscribe {
         log.info "Splitting sample ${it[0].id} as sample was found to be metagenomic" // it[0] is where the meta field lives and should always be
     }
+    // TODO: need to add read mapping step to bin reads with contigs from a sam file
 
     contigs = contigs.map{
         meta, contigs, reads -> tuple(meta, contigs)
