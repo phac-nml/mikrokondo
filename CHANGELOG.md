@@ -3,7 +3,13 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## 0.10.4
+## 0.10.5 - 2026-12-10
+
+### Fixed
+
+- Fixed inconsistencies in mikrokondo version in different files for release `0.10.4`. Updating version to `0.10.5` since this fix will be made as a new release. [PR 241](https://github.com/phac-nml/mikrokondo/pull/241)
+
+## 0.10.4 - 2026-10-22
 
 ### Added
 
@@ -17,13 +23,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Six processes (CHECKM2,ECTYPER,MASH_SCREEN,PILON_ITER,QUAST, and REMOVE_CONTAMINANTS) were moved from `label 'process_medium'`-> `label 'process_high'` [PR 239](https://github.com/phac-nml/mikrokondo/pull/239)
 
-## 0.10.3
+## 0.10.3 - 2026-08-12
 
 - Update StarAMR to version 0.12.3 [PR 227](https://github.com/phac-nml/mikrokondo/pull/227/)
 
 - Added StarAMR command-line parameters as nextflow parameters, including species specific parameter settings. [PR 220](https://github.com/phac-nml/mikrokondo/pull/220)
 
-## 0.10.2
+## 0.10.2 - 2026-03-12
 
 ### Added
 
