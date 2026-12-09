@@ -13,16 +13,26 @@ repos:
         exclude: |
           (?x)^(
               .*ro-crate-metadata.json$|
-              modules/(?!local/).*|
-              subworkflows/(?!local/).*|
+              modules/nf-core/.*|
+              modules/local/.*|
+              subworkflows/nf-core/.*|
+              subworkflows/local/.*|
+              docs/.*|
+              tests/data/.*|
+              utils/.*|
               .*\.snap$
           )$
       - id: end-of-file-fixer
         exclude: |
           (?x)^(
               .*ro-crate-metadata.json$|
-              modules/(?!local/).*|
-              subworkflows/(?!local/).*|
+              modules/nf-core/.*|
+              modules/local/.*|
+              subworkflows/nf-core/.*|
+              subworkflows/local/.*|
+              docs/.*|
+              tests/data/.*|
+              utils/.*|
               .*\.snap$
           )$
       - id: check-added-large-files
