@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Updated
 
-- Updated GitHub actions and workflows based on those from the `nf-core` pipeline template version `4.2.2`. [PR 241](https://github.com/phac-nml/mikrokondo/pull/241)
+- Updated GitHub actions and workflows based on those from the `nf-core` pipeline template version `4.2.2`. Fixed a few nf-core linting errors. [PR 241](https://github.com/phac-nml/mikrokondo/pull/241)
 
 ## 0.10.4 - 2026-10-22
 

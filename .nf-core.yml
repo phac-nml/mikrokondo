@@ -6,6 +6,7 @@ lint:
     - assets/nf-core-mikrokondo_logo_light.png
     - docs/images/nf-core-mikrokondo_logo_light.png
     - docs/images/nf-core-mikrokondo_logo_dark.png
+    - docs/CONTRIBUTING.md
     - .github/ISSUE_TEMPLATE/config.yml
     - .github/workflows/awstest.yml
     - .github/workflows/awsfulltest.yml
