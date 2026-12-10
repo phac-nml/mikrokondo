@@ -9,7 +9,7 @@ process MASK_ASSEMBLY {
 
     output:
     tuple val(meta), path("*.masked.fasta.gz"), emit: output_assembly
-
+    path  "versions.yml"          , emit: versions
 
     script:
     output_file = "${contigs.getSimpleName()}.masked.fasta"
@@ -33,5 +33,10 @@ process MASK_ASSEMBLY {
     gzip -cd $contigs > ${contigs.baseName}
     MKRust mask -f ${contigs.baseName} -b ${bam} -w ${settings.forward_depth} -r ${settings.reverse_depth} -p ${settings.pileup_support} -m ${settings.min_depth} > ${meta.id}.log
     gzip $output_file
+    cat <<-END_VERSIONS > versions.yml
+    "${task.process}":
+        MKRust: \$(MKRust --version 2>&1 | sed -e "s/MKRust //g")
+        gzip: \$(echo \$(gzip --help 2>&1 | head -n 1 ) | sed -e 's/ (.*//')
+    END_VERSIONS
     """
 }

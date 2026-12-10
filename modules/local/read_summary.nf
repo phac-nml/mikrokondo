@@ -33,7 +33,7 @@ process READ_SCAN{
     MKRust fastq-quality ${script_run} -o ${prefix}.json
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        python: \$(python --version | sed 's/Python //g')
+        MKRust: \$(MKRust --version 2>&1 | sed -e "s/MKRust //g")
     END_VERSIONS
     """
 

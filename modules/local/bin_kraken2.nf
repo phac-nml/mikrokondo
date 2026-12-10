@@ -23,7 +23,7 @@ process BIN_KRAKEN2{
     MKRust kraken2-bin --report ${kraken_report} --kraken-output ${kraken_output} --contigs ${contigs} --prefix ${prefix} -t ${taxonomic_level}
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        python: \$(python --version | sed 's/Python //g')
+        MKRust: \$(MKRust --version 2>&1 | sed -e "s/MKRust //g")
     END_VERSIONS
     """
 

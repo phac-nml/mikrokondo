@@ -20,7 +20,7 @@ process PARSE_MASH_CLASSIFY {
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        python: \$(python --version | sed 's/Python //g')
+        MKRust: \$(MKRust --version 2>&1 | sed -e "s/MKRust //g")
     END_VERSIONS
     """
 

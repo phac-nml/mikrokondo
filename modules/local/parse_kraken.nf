@@ -17,7 +17,7 @@ process PARSE_KRAKEN {
     RESULT=\$(MKRust kraken2-top-hit --report $kraken_report -t $params.kraken.tophit_level)
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        python: \$(python --version | sed 's/Python //g')
+        MKRust: \$(MKRust --version 2>&1 | sed -e "s/MKRust //g")
     END_VERSIONS
     """
 
