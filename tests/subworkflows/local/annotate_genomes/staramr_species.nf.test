@@ -266,9 +266,6 @@ nextflow_workflow {
                 skip_staramr    = false
                 skip_species_classification = true
 
-                staramr {
-                    db = null
-                }
                 pointfinder_db_tag = "pointfinder"
 
                 max_memory = "2.GB"
