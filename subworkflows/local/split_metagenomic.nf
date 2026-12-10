@@ -16,24 +16,26 @@ workflow SPLIT_METAGENOMIC {
     main:
     // TODO create threshold for number of contigs that must belong to a group before being subset
     CREATE_META_RETURN_SIZE = 2
-    versions = Channel.empty()
-    ch_seperated_data = Channel.empty()
+    versions = channel.empty()
+    ch_seperated_data = channel.empty()
 
 
-    contigs.subscribe {
+    contigs.subscribe { it ->
         log.info "Splitting sample ${it[0].id} as sample was found to be metagenomic" // it[0] is where the meta field lives and should always be
     }
     // TODO: need to add read mapping step to bin reads with contigs from a sam file
 
     contigs = contigs.map{
-        meta, contigs, reads -> tuple(meta, contigs)
+        meta, contigs_, _reads -> tuple(meta, contigs_)
     }
     kraken_out = KRAKEN(contigs, params.kraken.db ? file(params.kraken.db) : error("--kraken_db ${params.kraken2_db} is invalid"))
+    versions = versions.mix(kraken_out.versions)
     staged_kraken_data = kraken_out.classified_contigs.join(kraken_out.report).join(kraken_out.kraken_output)
 
-    binned_data = BIN_KRAKEN2(staged_kraken_data, Channel.value(params.kraken_bin.taxonomic_level))
+    binned_data = BIN_KRAKEN2(staged_kraken_data, channel.value(params.kraken_bin.taxonomic_level))
+    versions = versions.mix(binned_data.versions)
 
-    outputs = binned_data.map{
+    outputs = binned_data.binned_fastas.map{
         it -> create_meta_channels(it)
     }
 
@@ -42,6 +44,7 @@ workflow SPLIT_METAGENOMIC {
 
     emit:
     divided_contigs = ch_seperated_data
+    versions
 }
 
 def create_meta_channels(List fasta_paths){

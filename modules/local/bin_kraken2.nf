@@ -16,6 +16,7 @@ process BIN_KRAKEN2{
 
     output:
     tuple val(meta), path("${prefix}_*${params.kraken_bin.fasta_ext}"), emit: binned_fastas
+    path  "versions.yml"          , emit: versions
 
     script:
     prefix = task.ext.prefix ?: "${meta.id}"

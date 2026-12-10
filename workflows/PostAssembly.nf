@@ -76,6 +76,7 @@ workflow POST_ASSEMBLY {
     }
 
     divided_samples = SPLIT_METAGENOMIC(metagenomic_samples.metagenomic)
+    ch_versions = ch_versions.mix(divided_samples.versions)
     // TODO need to allow for no reads in masking, e.g. sample is skipped in the QC_ASSEMBLY workflow
     ch_final_assembly = metagenomic_samples.isolate.mix(divided_samples.divided_contigs.map{
         meta, contigs -> tuple(meta, contigs, []) // empty brackets as no reads to add
