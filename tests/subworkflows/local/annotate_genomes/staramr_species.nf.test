@@ -38,7 +38,7 @@ nextflow_workflow {
                     [ [id: 'sample4'], 'campylobacter_jejuni' ],
                     [ [id: 'sample5'], 'not_a_genus' ],
                     [ [id: 'sample6'], 'Listeria monocytogenes' ]
-    )
+                )
 
                 input[0] = contig_data
                 input[1] = top_hit
@@ -133,7 +133,7 @@ nextflow_workflow {
                     [ [id: 'sample4'], 'campylobacter_jejuni' ],
                     [ [id: 'sample5'], 'not_a_genus' ],
                     [ [id: 'sample6'], 'Listeria monocytogenes' ]
-    )
+                )
 
                 input[0] = contig_data
                 input[1] = top_hit
@@ -293,7 +293,7 @@ nextflow_workflow {
                     [ [id: 'sample4'], 'campylobacter_jejuni' ],
                     [ [id: 'sample5'], 'not_a_genus' ],
                     [ [id: 'sample6'], 'Listeria monocytogenes' ]
-    )
+                )
 
                 input[0] = contig_data
                 input[1] = top_hit
