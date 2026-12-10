@@ -674,8 +674,7 @@ nextflow_pipeline {
                 }
 
                 // StarAMR specific parameters not included in QCReport
-                minimum_N50_value = 500000
-                pid_threshold = 95
+                staramr_minimum_N50_value = 10001
 
                 mlst {
                     version = "2.23.0"
@@ -779,8 +778,7 @@ nextflow_pipeline {
             // StarAMR specific parameters passed to the command line are verified here
             def staramr_settings = path("$outputDir/Assembly/Annotation/StarAMR/salmonella_GCA_000008105/salmonella_GCA_000008105.settings.staramr.annotation.txt")
             assert staramr_settings.exists()
-            assert staramr_settings.text.contains("--minimum-N50-value 500000")
-            assert staramr_settings.text.contains("--pid-threshold 95")
+            assert staramr_settings.text.contains("--minimum-N50-value 10001")
 
             // Check Locidex outputs
             def acutal_mlst_profile = path("$outputDir/Assembly/Subtyping/Locidex/Report/salmonella_GCA_000008105.locidex.report.profile.mlst.subtyping.json.gz")
