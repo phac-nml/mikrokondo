@@ -67,14 +67,10 @@ def create_meta_channels(List fasta_paths){
             new_meta.sample = meta.id
             new_meta.id = i.getSimpleName()
             output_list << [new_meta, file(i)]
-            //output_list.mix(channel.of(tuple(new_meta, file(i))))
-            ////test = channel.of(tuple(new_meta, file(i)))
-            ////test.view()
         }
     }
 
     return output_list
-    //return Channel.fromList(output_list)
 
 }
 
