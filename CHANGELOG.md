@@ -3,10 +3,11 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## 0.10.5 - 2026-12-10
+## 0.10.5 - 2026-12-11
 
 ### Fixed
 
+- Fixed staramr parameters in mikrokondo so they get passed to the `staramr` command. Part of this fix also involved prefixing each of the staramr parameters with `staramr_`, for example `--pid_threshold` is now `--staramr_pid_threshold`. [PR 241](https://github.com/phac-nml/mikrokondo/pull/241)
 - Fixed inconsistencies in mikrokondo version in different files for release `0.10.4`. Updating version to `0.10.5` since this fix will be made as a new release. [PR 241](https://github.com/phac-nml/mikrokondo/pull/241)
 
 ### Updated
