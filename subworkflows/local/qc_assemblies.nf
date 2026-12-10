@@ -89,6 +89,7 @@ workflow QC_ASSEMBLIES {
         assembled_reads = masked_data.output_assembly.join(metagenomic_samples_split.isolate).map{
             meta, masked, _unmasked_contigs, reads -> tuple(meta, masked, reads)
         }
+        versions = versions.mix(masked_data.versions)
         // Add isolates back in
         assembled_reads = metagenomic_samples_split.metagenomic.mix(assembled_reads).mix(metagenomic_samples_split.assembly)
 

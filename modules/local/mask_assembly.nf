@@ -36,7 +36,7 @@ process MASK_ASSEMBLY {
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
         MKRust: \$(MKRust --version 2>&1 | sed -e "s/MKRust //g")
-        gzip: \$(echo \$(gzip --help 2>&1 | head -n 1 ) | sed -e 's/ (.*//')
+        gzip: \$(echo \$(gzip -V 2>&1 | head -n 1 ) | sed -e 's/ (.*//')
     END_VERSIONS
     """
 }
