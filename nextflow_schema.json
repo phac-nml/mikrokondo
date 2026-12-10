@@ -527,6 +527,58 @@
         }
       }
     },
+    "staramr": {
+      "title": "StarAMR",
+      "type": "object",
+      "description": "Options for StarAMR",
+      "default": "",
+      "properties": {
+        "staramr_minimum_N50_value": {
+            "type": "integer",
+            "description": "The minimum N50 value for the quality metrics [Defaults 10000]",
+            "default": 10000,
+            "minimum": 1
+        },
+        "staramr_minimum_contig_length": {
+            "type": "integer",
+            "description": "The minimum contig length for the quality metrics [Default 300 bp]",
+            "default": 300,
+            "minimum": 1
+        },
+        "staramr_unacceptable_number_contigs": {
+            "type": "integer",
+            "description": "The minimum, unacceptable number of contigs which are equal to or above the minimum contig length for our quality metrics [Default 1000]",
+            "default": 1000,
+            "minimum": 1
+        },
+        "staramr_pid_threshold": {
+            "type": "integer",
+            "description": "BLAST percent identity threshold [Default 98]",
+            "default": 98,
+            "minimum": 1,
+            "maximum": 100
+        },
+        "staramr_percent_length_overlap_plasmidfinder": {
+            "type": "integer",
+            "description": "The percent length overlap for plasmidfinder results [Default 60]",
+            "default": 60,
+            "minimum": 1,
+            "maximum": 100
+        },
+        "staramr_no_exclude_genes": {
+            "type": "boolean",
+            "description": "Disable the default exclusion of some genes from ResFinder/PointFinder/PlasmidFinder [Default False]"
+        },
+        "staramr_exclude_negatives": {
+            "type": "boolean",
+            "description": "Exclude negative results (those susceptible to antimicrobials) [Default False]"
+        },
+        "staramr_exclude_resistance_phenotypes": {
+            "type": "boolean",
+            "description": "Exclude predicted antimicrobial resistances [Default False]."
+        }
+      }
+    },
     "fastp_options": {
       "title": "Fastp options",
       "type": "object",
@@ -809,6 +861,9 @@
     },
     {
       "$ref": "#/definitions/sistr"
+    },
+    {
+      "$ref": "#/definitions/staramr"
     },
     {
       "$ref": "#/definitions/fastp_options"
