@@ -1,11 +1,12 @@
 repository_type: pipeline
-nf_core_version: "3.4.1"
+nf_core_version: "4.2.2"
 lint:
   files_exist:
     - CODE_OF_CONDUCT.md
     - assets/nf-core-mikrokondo_logo_light.png
     - docs/images/nf-core-mikrokondo_logo_light.png
     - docs/images/nf-core-mikrokondo_logo_dark.png
+    - docs/CONTRIBUTING.md
     - .github/ISSUE_TEMPLATE/config.yml
     - .github/workflows/awstest.yml
     - .github/workflows/awsfulltest.yml
@@ -40,6 +41,6 @@ template:
   prefix: phac-nml
   name: mikrokondo
   description: Mikrokondo Pipeline
-  version: 0.10.2
+  version: 0.10.5
   outdir: .
   is_nfcore: false

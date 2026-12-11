@@ -37,8 +37,8 @@ nextflow_workflow {
                     [ [id: 'sample3'], 'Shigella' ],
                     [ [id: 'sample4'], 'campylobacter_jejuni' ],
                     [ [id: 'sample5'], 'not_a_genus' ],
-                    [ [id: 'sample6'], 'Listeria monocytogenes' ]                
-    )
+                    [ [id: 'sample6'], 'Listeria monocytogenes' ]
+                )
 
                 input[0] = contig_data
                 input[1] = top_hit
@@ -50,31 +50,31 @@ nextflow_workflow {
             assert workflow.success
 
             // Check the commandline parameters
-            
+
             // salmonella
             assert path("$outputDir/Assembly/Annotation/StarAMR/sample1/sample1.settings.staramr.annotation.txt").exists()
             def salmonella_settings = new File("$outputDir/Assembly/Annotation/StarAMR/sample1/sample1.settings.staramr.annotation.txt")
             def salmonella_cmd = salmonella_settings.readLines().get(0)
             assert salmonella_cmd == "command_line                  = /usr/local/bin/staramr search --minimum-contig-length 300 --minimum-N50-value 10000 --unacceptable-number-contigs 1000 --pid-threshold 98 --percent-length-overlap-plasmidfinder 60 --pointfinder-organism salmonella --genome-size-lower-bound 4400000 --genome-size-upper-bound 6000000 --percent-length-overlap-resfinder 52 --percent-length-overlap-pointfinder 95 -o sample1 GCA_000008105.1_ASM810v1_genomic.fna"
-            
+
             // escherichia_coli
             assert path("$outputDir/Assembly/Annotation/StarAMR/sample2/sample2.settings.staramr.annotation.txt").exists()
             def escherichia_settings = new File("$outputDir/Assembly/Annotation/StarAMR/sample2/sample2.settings.staramr.annotation.txt")
             def escherichia_cmd = escherichia_settings.readLines().get(0)
             assert escherichia_cmd == "command_line                  = /usr/local/bin/staramr search --minimum-contig-length 300 --minimum-N50-value 10000 --unacceptable-number-contigs 1000 --pid-threshold 98 --percent-length-overlap-plasmidfinder 60 --pointfinder-organism escherichia_coli --genome-size-lower-bound 4500000 --genome-size-upper-bound 6000000 --percent-length-overlap-resfinder 52 --percent-length-overlap-pointfinder 95 -o sample2 GCA_000947975.1_ASM94797v1_genomic.fna"
-            
+
             // shigella
             assert path("$outputDir/Assembly/Annotation/StarAMR/sample3/sample3.settings.staramr.annotation.txt").exists()
             def shigella_settings = new File("$outputDir/Assembly/Annotation/StarAMR/sample3/sample3.settings.staramr.annotation.txt")
             def shigella_cmd = shigella_settings.readLines().get(0)
             assert shigella_cmd == "command_line                  = /usr/local/bin/staramr search --minimum-contig-length 300 --minimum-N50-value 10000 --unacceptable-number-contigs 1000 --pid-threshold 98 --percent-length-overlap-plasmidfinder 60 --genome-size-lower-bound 4300000 --genome-size-upper-bound 5000000 --percent-length-overlap-resfinder 52 --percent-length-overlap-pointfinder 95 -o sample3 GCA_000947975.1_ASM94797v1_genomic.fna"
-            
+
             // campylobacter
             assert path("$outputDir/Assembly/Annotation/StarAMR/sample4/sample4.settings.staramr.annotation.txt").exists()
             def campylobacter_settings = new File("$outputDir/Assembly/Annotation/StarAMR/sample4/sample4.settings.staramr.annotation.txt")
             def campylobacter_cmd = campylobacter_settings.readLines().get(0)
             assert campylobacter_cmd == "command_line                  = /usr/local/bin/staramr search --minimum-contig-length 300 --minimum-N50-value 10000 --unacceptable-number-contigs 1000 --pid-threshold 98 --percent-length-overlap-plasmidfinder 60 --pointfinder-organism campylobacter --genome-size-lower-bound 1400000 --genome-size-upper-bound 2000000 --percent-length-overlap-resfinder 52 --percent-length-overlap-pointfinder 58 -o sample4 GCA_000947975.1_ASM94797v1_genomic.fna"
-            
+
             // not a genus
             assert path("$outputDir/Assembly/Annotation/StarAMR/sample5/sample5.settings.staramr.annotation.txt").exists()
             def not_a_genus_settings = new File("$outputDir/Assembly/Annotation/StarAMR/sample5/sample5.settings.staramr.annotation.txt")
@@ -90,6 +90,171 @@ nextflow_workflow {
         }
     }
 
+    test("StarAMR runs with species classification and additional parameters") {
+        tag "staramr_species_selection_additional_parameters"
+        when {
+            params {
+                outdir = "$outputDir"
+                skip_bakta      = true
+                skip_abricate   = true
+                skip_mobrecon   = true
+                skip_staramr    = false
+                skip_species_classification = false
+
+                // StarAMR specific parameters not included in QCReport
+                staramr_minimum_N50_value = 500000
+                staramr_minimum_contig_length = 500
+                staramr_unacceptable_number_contigs = 1001
+                staramr_pid_threshold = 95
+                staramr_percent_length_overlap_plasmidfinder = 61
+                staramr_no_exclude_genes = true
+                staramr_exclude_negatives = true
+                staramr_exclude_resistance_phenotypes = true
+
+                max_memory = "2.GB"
+                max_cpus = 1
+            }
+
+            workflow {
+                """
+                contig_data = Channel.of(
+                    [ [id: 'sample1'], file('$baseDir/tests/data/genomes/salmonella/GCA_000008105.1_ASM810v1_genomic.fna.gz') ],
+                    [ [id: 'sample2'], file('$baseDir/tests/data/genomes/ecoli/GCA_000947975.1_ASM94797v1_genomic.fna.gz') ],
+                    [ [id: 'sample3'], file('$baseDir/tests/data/genomes/ecoli/GCA_000947975.1_ASM94797v1_genomic.fna.gz') ],
+                    [ [id: 'sample4'], file('$baseDir/tests/data/genomes/ecoli/GCA_000947975.1_ASM94797v1_genomic.fna.gz') ],
+                    [ [id: 'sample5'], file('$baseDir/tests/data/genomes/ecoli/GCA_000947975.1_ASM94797v1_genomic.fna.gz') ],
+                    [ [id: 'sample6'], file('$baseDir/tests/data/genomes/listeria/GCF_000196035.1_ASM19603v1_genomic.fna.gz') ]
+
+                )
+                top_hit = Channel.of(
+                    [ [id: 'sample1'], 'Salmonella enterica' ],
+                    [ [id: 'sample2'], 'Escherichia_coli_' ],
+                    [ [id: 'sample3'], 'Shigella' ],
+                    [ [id: 'sample4'], 'campylobacter_jejuni' ],
+                    [ [id: 'sample5'], 'not_a_genus' ],
+                    [ [id: 'sample6'], 'Listeria monocytogenes' ]
+                )
+
+                input[0] = contig_data
+                input[1] = top_hit
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+
+            // Check the commandline parameters
+
+            // salmonella
+            assert path("$outputDir/Assembly/Annotation/StarAMR/sample1/sample1.settings.staramr.annotation.txt").exists()
+            def salmonella_settings = new File("$outputDir/Assembly/Annotation/StarAMR/sample1/sample1.settings.staramr.annotation.txt")
+            def salmonella_cmd = salmonella_settings.readLines().get(0)
+            assert salmonella_cmd.contains("--minimum-contig-length 500")
+            assert salmonella_cmd.contains("--minimum-N50-value 500000")
+            assert salmonella_cmd.contains("--unacceptable-number-contigs 1001")
+            assert salmonella_cmd.contains("--pid-threshold 95")
+            assert salmonella_cmd.contains("--percent-length-overlap-plasmidfinder 61")
+            assert salmonella_cmd.contains("--no-exclude-genes")
+            assert salmonella_cmd.contains("--exclude-negatives")
+            assert salmonella_cmd.contains("--exclude-resistance-phenotypes")
+            assert salmonella_cmd.contains("--pointfinder-organism salmonella")
+            assert salmonella_cmd.contains("--genome-size-lower-bound 4400000")
+            assert salmonella_cmd.contains("--genome-size-upper-bound 6000000")
+            assert salmonella_cmd.contains("--percent-length-overlap-resfinder 52")
+            assert salmonella_cmd.contains("--percent-length-overlap-pointfinder 95")
+            assert salmonella_cmd.contains("-o sample1 GCA_000008105.1_ASM810v1_genomic.fna")
+
+            // escherichia_coli
+            assert path("$outputDir/Assembly/Annotation/StarAMR/sample2/sample2.settings.staramr.annotation.txt").exists()
+            def escherichia_settings = new File("$outputDir/Assembly/Annotation/StarAMR/sample2/sample2.settings.staramr.annotation.txt")
+            def escherichia_cmd = escherichia_settings.readLines().get(0)
+            assert escherichia_cmd.contains("--minimum-contig-length 500")
+            assert escherichia_cmd.contains("--minimum-N50-value 500000")
+            assert escherichia_cmd.contains("--unacceptable-number-contigs 1001")
+            assert escherichia_cmd.contains("--pid-threshold 95")
+            assert escherichia_cmd.contains("--percent-length-overlap-plasmidfinder 61")
+            assert escherichia_cmd.contains("--no-exclude-genes")
+            assert escherichia_cmd.contains("--exclude-negatives")
+            assert escherichia_cmd.contains("--exclude-resistance-phenotypes")
+            assert escherichia_cmd.contains("--pointfinder-organism escherichia_coli")
+            assert escherichia_cmd.contains("--genome-size-lower-bound 4500000")
+            assert escherichia_cmd.contains("--genome-size-upper-bound 6000000")
+            assert escherichia_cmd.contains("--percent-length-overlap-resfinder 52")
+            assert escherichia_cmd.contains("--percent-length-overlap-pointfinder 95")
+            assert escherichia_cmd.contains("-o sample2 GCA_000947975.1_ASM94797v1_genomic.fna")
+
+            // shigella
+            assert path("$outputDir/Assembly/Annotation/StarAMR/sample3/sample3.settings.staramr.annotation.txt").exists()
+            def shigella_settings = new File("$outputDir/Assembly/Annotation/StarAMR/sample3/sample3.settings.staramr.annotation.txt")
+            def shigella_cmd = shigella_settings.readLines().get(0)
+            assert shigella_cmd.contains("--minimum-contig-length 500")
+            assert shigella_cmd.contains("--minimum-N50-value 500000")
+            assert shigella_cmd.contains("--unacceptable-number-contigs 1001")
+            assert shigella_cmd.contains("--pid-threshold 95")
+            assert shigella_cmd.contains("--percent-length-overlap-plasmidfinder 61")
+            assert shigella_cmd.contains("--no-exclude-genes")
+            assert shigella_cmd.contains("--exclude-negatives")
+            assert shigella_cmd.contains("--exclude-resistance-phenotypes")
+            assert shigella_cmd.contains("--genome-size-lower-bound 4300000")
+            assert shigella_cmd.contains("--genome-size-upper-bound 5000000")
+            assert shigella_cmd.contains("--percent-length-overlap-resfinder 52")
+            assert shigella_cmd.contains("--percent-length-overlap-pointfinder 95")
+            assert shigella_cmd.contains("-o sample3 GCA_000947975.1_ASM94797v1_genomic.fna")
+
+            // campylobacter
+            assert path("$outputDir/Assembly/Annotation/StarAMR/sample4/sample4.settings.staramr.annotation.txt").exists()
+            def campylobacter_settings = new File("$outputDir/Assembly/Annotation/StarAMR/sample4/sample4.settings.staramr.annotation.txt")
+            def campylobacter_cmd = campylobacter_settings.readLines().get(0)
+            assert campylobacter_cmd.contains("--minimum-contig-length 500")
+            assert campylobacter_cmd.contains("--minimum-N50-value 500000")
+            assert campylobacter_cmd.contains("--unacceptable-number-contigs 1001")
+            assert campylobacter_cmd.contains("--pid-threshold 95")
+            assert campylobacter_cmd.contains("--percent-length-overlap-plasmidfinder 61")
+            assert campylobacter_cmd.contains("--no-exclude-genes")
+            assert campylobacter_cmd.contains("--exclude-negatives")
+            assert campylobacter_cmd.contains("--exclude-resistance-phenotypes")
+            assert campylobacter_cmd.contains("--pointfinder-organism campylobacter")
+            assert campylobacter_cmd.contains("--genome-size-lower-bound 1400000")
+            assert campylobacter_cmd.contains("--genome-size-upper-bound 2000000")
+            assert campylobacter_cmd.contains("--percent-length-overlap-resfinder 52")
+            assert campylobacter_cmd.contains("--percent-length-overlap-pointfinder 58")
+            assert campylobacter_cmd.contains("-o sample4 GCA_000947975.1_ASM94797v1_genomic.fna")
+
+            // not a genus
+            assert path("$outputDir/Assembly/Annotation/StarAMR/sample5/sample5.settings.staramr.annotation.txt").exists()
+            def not_a_genus_settings = new File("$outputDir/Assembly/Annotation/StarAMR/sample5/sample5.settings.staramr.annotation.txt")
+            def not_a_genus_cmd = not_a_genus_settings.readLines().get(0)
+            assert not_a_genus_cmd.contains("--minimum-contig-length 500")
+            assert not_a_genus_cmd.contains("--minimum-N50-value 500000")
+            assert not_a_genus_cmd.contains("--unacceptable-number-contigs 1001")
+            assert not_a_genus_cmd.contains("--pid-threshold 95")
+            assert not_a_genus_cmd.contains("--percent-length-overlap-plasmidfinder 61")
+            assert not_a_genus_cmd.contains("--no-exclude-genes")
+            assert not_a_genus_cmd.contains("--exclude-negatives")
+            assert not_a_genus_cmd.contains("--exclude-resistance-phenotypes")
+            assert not_a_genus_cmd.contains("--percent-length-overlap-resfinder 60")
+            assert not_a_genus_cmd.contains("--percent-length-overlap-pointfinder 95")
+            assert not_a_genus_cmd.contains("-o sample5 GCA_000947975.1_ASM94797v1_genomic.fna")
+
+            // listeria
+            // not a genus
+            assert path("$outputDir/Assembly/Annotation/StarAMR/sample6/sample6.settings.staramr.annotation.txt").exists()
+            def listeria_settings = new File("$outputDir/Assembly/Annotation/StarAMR/sample6/sample6.settings.staramr.annotation.txt")
+            def listeria_cmd = listeria_settings.readLines().get(0)
+            assert listeria_cmd.contains("--minimum-contig-length 500")
+            assert listeria_cmd.contains("--minimum-N50-value 500000")
+            assert listeria_cmd.contains("--unacceptable-number-contigs 1001")
+            assert listeria_cmd.contains("--pid-threshold 95")
+            assert listeria_cmd.contains("--percent-length-overlap-plasmidfinder 61")
+            assert listeria_cmd.contains("--genome-size-lower-bound 2700000")
+            assert listeria_cmd.contains("--genome-size-upper-bound 3200000")
+            assert listeria_cmd.contains("--percent-length-overlap-resfinder 60")
+            assert listeria_cmd.contains("--percent-length-overlap-pointfinder 95")
+            assert listeria_cmd.contains("-o sample6 GCF_000196035.1_ASM19603v1_genomic.fna")
+        }
+    }
+
     test("StarAMR runs without species classification") {
         tag "staramr_without_species_selection"
         when {
@@ -101,9 +266,6 @@ nextflow_workflow {
                 skip_staramr    = false
                 skip_species_classification = true
 
-                staramr {
-                    db = null
-                }
                 pointfinder_db_tag = "pointfinder"
 
                 max_memory = "2.GB"
@@ -127,8 +289,8 @@ nextflow_workflow {
                     [ [id: 'sample3'], 'Shigella' ],
                     [ [id: 'sample4'], 'campylobacter_jejuni' ],
                     [ [id: 'sample5'], 'not_a_genus' ],
-                    [ [id: 'sample6'], 'Listeria monocytogenes' ]                
-    )
+                    [ [id: 'sample6'], 'Listeria monocytogenes' ]
+                )
 
                 input[0] = contig_data
                 input[1] = top_hit
@@ -140,31 +302,31 @@ nextflow_workflow {
             assert workflow.success
 
             // Check the commandline parameters
-            
+
             // salmonella
             assert path("$outputDir/Assembly/Annotation/StarAMR/sample1/sample1.settings.staramr.annotation.txt").exists()
             def salmonella_settings = new File("$outputDir/Assembly/Annotation/StarAMR/sample1/sample1.settings.staramr.annotation.txt")
             def salmonella_cmd = salmonella_settings.readLines().get(0)
             assert salmonella_cmd == "command_line                  = /usr/local/bin/staramr search --minimum-contig-length 300 --minimum-N50-value 10000 --unacceptable-number-contigs 1000 --pid-threshold 98 --percent-length-overlap-plasmidfinder 60 --percent-length-overlap-resfinder 60 --percent-length-overlap-pointfinder 95 -o sample1 GCA_000008105.1_ASM810v1_genomic.fna"
-            
+
             // escherichia_coli
             assert path("$outputDir/Assembly/Annotation/StarAMR/sample2/sample2.settings.staramr.annotation.txt").exists()
             def escherichia_settings = new File("$outputDir/Assembly/Annotation/StarAMR/sample2/sample2.settings.staramr.annotation.txt")
             def escherichia_cmd = escherichia_settings.readLines().get(0)
             assert escherichia_cmd == "command_line                  = /usr/local/bin/staramr search --minimum-contig-length 300 --minimum-N50-value 10000 --unacceptable-number-contigs 1000 --pid-threshold 98 --percent-length-overlap-plasmidfinder 60 --percent-length-overlap-resfinder 60 --percent-length-overlap-pointfinder 95 -o sample2 GCA_000947975.1_ASM94797v1_genomic.fna"
-            
+
             // shigella
             assert path("$outputDir/Assembly/Annotation/StarAMR/sample3/sample3.settings.staramr.annotation.txt").exists()
             def shigella_settings = new File("$outputDir/Assembly/Annotation/StarAMR/sample3/sample3.settings.staramr.annotation.txt")
             def shigella_cmd = shigella_settings.readLines().get(0)
             assert shigella_cmd == "command_line                  = /usr/local/bin/staramr search --minimum-contig-length 300 --minimum-N50-value 10000 --unacceptable-number-contigs 1000 --pid-threshold 98 --percent-length-overlap-plasmidfinder 60 --percent-length-overlap-resfinder 60 --percent-length-overlap-pointfinder 95 -o sample3 GCA_000947975.1_ASM94797v1_genomic.fna"
-            
+
             // campylobacter
             assert path("$outputDir/Assembly/Annotation/StarAMR/sample4/sample4.settings.staramr.annotation.txt").exists()
             def campylobacter_settings = new File("$outputDir/Assembly/Annotation/StarAMR/sample4/sample4.settings.staramr.annotation.txt")
             def campylobacter_cmd = campylobacter_settings.readLines().get(0)
             assert campylobacter_cmd == "command_line                  = /usr/local/bin/staramr search --minimum-contig-length 300 --minimum-N50-value 10000 --unacceptable-number-contigs 1000 --pid-threshold 98 --percent-length-overlap-plasmidfinder 60 --percent-length-overlap-resfinder 60 --percent-length-overlap-pointfinder 95 -o sample4 GCA_000947975.1_ASM94797v1_genomic.fna"
-            
+
             // not a genus
             assert path("$outputDir/Assembly/Annotation/StarAMR/sample5/sample5.settings.staramr.annotation.txt").exists()
             def not_a_genus_settings = new File("$outputDir/Assembly/Annotation/StarAMR/sample5/sample5.settings.staramr.annotation.txt")
