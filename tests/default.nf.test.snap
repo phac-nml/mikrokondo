@@ -79,7 +79,7 @@
                     "staramr": "0.12.3"
                 },
                 "Workflow": {
-                    "phac-nml/mikrokondo": "0.10.3"
+                    "phac-nml/mikrokondo": "0.10.5"
                 }
             },
             [
@@ -274,8 +274,8 @@
                 "short.transposed_short.quast.quality.txt:md5,34c958540b3ff8291faac5d567010492",
                 "short.seqkit.stats.summary.tsv:md5,8d43322f1f175f140901bd011153d5c9",
                 "short.short_SelectedLocidexConfig.locidex.db.json:md5,f0088d692615b1281724062a7c3f008b",
-                "final_report.tsv:md5,28b84a06225c70f31bd813f5fcc7ce2e",
-                "final_report_transposed.tsv:md5,0f4de8debd434f97b1ce85b9328d1415",
+                "final_report.tsv:md5,69f7411fa262ae879f16330822b86f3d",
+                "final_report_transposed.tsv:md5,b8fac50c01b44626f7a45f8c03e4e9de",
                 "short.short_basecounts.seqtk.size.txt:md5,04b33e373a310541151b29277f90c896",
                 "short.final.R1.trimmed.reads.fastq.gz:md5,588aaec8788a7c42e94e780c633a876c",
                 "short.final.R2.trimmed.reads.fastq.gz:md5,ac3372e43364f374bd7569ed09e4f5a9",
@@ -289,10 +289,10 @@
                 "short.mash.screen.reads.screen.screen:md5,3cac1ed0f33870c4e04e4907cb192c28"
             ]
         ],
+        "timestamp": "2026-12-09T13:08:15.158601182",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.10.0"
-        },
-        "timestamp": "2026-10-09T10:01:16.718060768"
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
+        }
     }
 }

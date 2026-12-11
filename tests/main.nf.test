@@ -182,7 +182,7 @@ nextflow_pipeline {
             assert json.short.meta.single_end.equals(false)
             assert json.short.meta.merge.equals(false)
             assert json.short.meta.downsampled.equals(false)
-            
+
             assert json.short.short.AssemblyCompleted.equals(true)
             assert json.short.short.QUAST."0"."Total length (>= 0 bp)".equals("4949")
             assert json.short.short.QUAST."0"."Largest contig".equals("4949")
@@ -194,7 +194,7 @@ nextflow_pipeline {
             assert json.short.short.StarAMR."0"."Predicted Phenotype".equals("Susceptible")
             assert json.short.short.StarAMR."0"."Genome Length".equals("4949")
 
-            
+
             assert json.short.short.SevenGeneMLSTReport[0].filename.equals("short.filtered.fasta.gz")
 
 
