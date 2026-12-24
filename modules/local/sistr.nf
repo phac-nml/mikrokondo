@@ -19,7 +19,7 @@ process SISTR {
     script:
     def args = ""
     if(params.sistr.full_cgmlst){
-        args << "--use-full-cgmlst-db"
+        args += "--use-full-cgmlst-db"
     }
     def prefix = task.ext.prefix ?: "${meta.id}"
     def is_compressed = fasta.getName().endsWith(".gz") ? true : false
