@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Fixed issue where `--use-full-cgmlst-db` was not being passed properly to the SISTR command.
+- Fixed string concatenation issue in SISTR so `--use-full-cgmlst-db` is passed properly. [PR 243](https://github.com/phac-nml/mikrokondo/pull/243)
 
 ## 0.10.5 - 2026-12-11
 
