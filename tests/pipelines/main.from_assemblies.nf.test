@@ -1280,6 +1280,58 @@ nextflow_pipeline {
             assert salmonella_GCA_010574725."SISTR Serovar Antigen" == "I 1,4,[5],12:i:-"
             assert salmonella_GCA_010574725."SISTR Serovar cgMLST" == "Typhimurium"
             assert salmonella_GCA_010574725."SISTR Serovar" == "Typhimurium"
+
+            assert iridanext_metadata.salmonella_GCA_000008105."SISTR cgMLST ST" == "1397181746"
+            assert iridanext_metadata.salmonella_GCA_000008105."SISTR cgMLST Found Loci" == "330"
+            assert iridanext_metadata.salmonella_GCA_000008105."SISTR cgMLST Matching Alleles" == "328"
+            assert iridanext_metadata.salmonella_GCA_000008105."SISTR QC Message" == "INFO: Number of cgMLST330 loci found (n=330)"
+            assert iridanext_metadata.salmonella_GCA_000008105."SISTR QC Status" == "PASS"
+        }
+    }
+
+    test("Test sistr disable --use-full-cgmlst-db") {
+        tag "sistr_disable_full_cgmlst_db"
+        
+        when {
+            params {
+                input = "$projectDir/tests/data/samplesheets/samplesheet-assembly-salmonella-sistr.csv"
+                outdir = "$outputDir"
+
+                mash_sketch = "https://github.com/phac-nml/mikrokondo/raw/dev/tests/data/databases/mash.msh"
+                dehosting_idx = "https://github.com/phac-nml/mikrokondo/raw/dev/tests/data/databases/campy.mmi"
+                kraken2_db = "$baseDir/tests/data/kraken2/test"
+
+                skip_bakta = true
+                skip_mobrecon = true
+                skip_checkm = true
+                skip_raw_read_metrics = true
+                skip_polishing = true
+
+                skip_staramr = true
+                skip_subtyping = false
+                skip_allele_calling = true
+
+                sr_full_cgmlst = false
+
+                max_memory = "2.GB"
+                max_cpus = 1
+            }
+        }
+
+        then {
+            assert workflow.success
+            assert path("$outputDir").exists()
+
+            def combined_stdout = workflow.stdout.join(",")
+            assert combined_stdout.contains("JSON did not match schema") == false
+
+            def iridanext_json = path("$outputDir/iridanext.output.json").json
+            def salmonella_GCA_010574725 = iridanext_json.metadata.samples.salmonella_GCA_010574725
+
+            // Using --use-full-cgmlst-db should give a single named serovar
+            assert salmonella_GCA_010574725."SISTR Serovar Antigen" == "I 1,4,[5],12:i:-"
+            assert salmonella_GCA_010574725."SISTR Serovar cgMLST" == "Typhimurium"
+            assert salmonella_GCA_010574725."SISTR Serovar" == "Typhimurium"
             
             assert iridanext_metadata.salmonella_GCA_000008105."SISTR cgMLST ST" == "1397181746"
             assert iridanext_metadata.salmonella_GCA_000008105."SISTR cgMLST Found Loci" == "330"
