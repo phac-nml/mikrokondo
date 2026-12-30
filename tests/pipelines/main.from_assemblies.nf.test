@@ -1273,10 +1273,18 @@ nextflow_pipeline {
             def combined_stdout = workflow.stdout.join(",")
             assert combined_stdout.contains("JSON did not match schema") == false
 
+            // nf-test does not expose task work directories, so search them (work/xx/yyyy) for the sistr script
+            def sistr_scripts = new File(workDir).listFiles()
+                .collectMany { it.listFiles() as List }
+                .collect { new File(it, ".command.sh") }
+                .findAll { it.exists() && it.text.contains("sistr \\") }
+            assert sistr_scripts.size() == 1
+            assert sistr_scripts[0].text.contains("--use-full-cgmlst-db")
+
             def iridanext_json = path("$outputDir/iridanext.output.json").json
             def salmonella_GCA_010574725 = iridanext_json.metadata.samples.salmonella_GCA_010574725
 
-            // Using --use-full-cgmlst-db should give a single named serovar
+            // Check what different reported SISTR metadata values return
             assert salmonella_GCA_010574725."SISTR Serovar Antigen" == "I 1,4,[5],12:i:-"
             assert salmonella_GCA_010574725."SISTR Serovar cgMLST" == "Typhimurium"
             assert salmonella_GCA_010574725."SISTR Serovar" == "I 1,4,[5],12:i:-"
@@ -1327,10 +1335,18 @@ nextflow_pipeline {
             def combined_stdout = workflow.stdout.join(",")
             assert combined_stdout.contains("JSON did not match schema") == false
 
+            // nf-test does not expose task work directories, so search them (work/xx/yyyy) for the sistr script
+            def sistr_scripts = new File(workDir).listFiles()
+                .collectMany { it.listFiles() as List }
+                .collect { new File(it, ".command.sh") }
+                .findAll { it.exists() && it.text.contains("sistr \\") }
+            assert sistr_scripts.size() == 1
+            assert sistr_scripts[0].text.contains("--use-full-cgmlst-db") == false
+
             def iridanext_json = path("$outputDir/iridanext.output.json").json
             def salmonella_GCA_010574725 = iridanext_json.metadata.samples.salmonella_GCA_010574725
 
-            // Using --use-full-cgmlst-db should give a single named serovar
+            // Check what different reported SISTR metadata values return
             assert salmonella_GCA_010574725."SISTR Serovar Antigen" == "I 1,4,[5],12:i:-"
             assert salmonella_GCA_010574725."SISTR Serovar cgMLST" == "I 1,4,[5],12:i:-"
             assert salmonella_GCA_010574725."SISTR Serovar" == "I 1,4,[5],12:i:-"
