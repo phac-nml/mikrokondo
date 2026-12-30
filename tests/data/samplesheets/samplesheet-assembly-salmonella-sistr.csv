@@ -1,0 +1,2 @@
+sample,fastq_1,fastq_2,long_reads,assembly
+salmonella_GCA_010574725,,,,https://github.com/phac-nml/mikrokondo/raw/86c6c97020d1e727e3c73e746adb7b345897534a/tests/data/genomes/salmonella/GCA_010574725.1_PDT000129768.2_genomic.fna.gz
