@@ -32,9 +32,10 @@ process FASTP_TRIM{
     if(params.fastp.dedup_reads){
         args = args + "-D "
     }
+    output_name = meta.id
     if(meta.single_end || reads instanceof nextflow.processor.TaskPath) {
-        fastp_args = params.fastp.args.single_end
         args = args + "-i ${reads[0]} -o ${reads[0].simpleName}${params.fastp.fastq_ext} "
+        output_name = meta.hybrid ? "${meta.id}.longreads" : meta.id
     }else{
         fastp_args = params.fastp.args.illumina
         args = args + "-i ${reads[0]} -I ${reads[1]} -o ${reads[0].simpleName}.R1${params.fastp.fastq_ext} -O ${reads[1].simpleName}.R2${params.fastp.fastq_ext} "
@@ -46,7 +47,7 @@ process FASTP_TRIM{
     args += fastp_args
 
     """
-    fastp ${args} --json ${meta.id}.json --html ${meta.id}.html
+    fastp ${args} --json ${output_name}.json --html ${output_name}.html
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
         fastp: \$(fastp --version 2>&1 | sed -e "s/fastp //g")

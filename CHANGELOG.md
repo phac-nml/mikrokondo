@@ -3,7 +3,38 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.10.5 - 2026-12-11
+
+### Fixed
+
+- Fixed staramr parameters in mikrokondo so they get passed to the `staramr` command. Part of this fix also involved prefixing each of the staramr parameters with `staramr_`, for example `--pid_threshold` is now `--staramr_pid_threshold`. [PR 241](https://github.com/phac-nml/mikrokondo/pull/241)
+- Fixed inconsistencies in mikrokondo version in different files for release `0.10.4`. Updating version to `0.10.5` since this fix will be made as a new release. [PR 241](https://github.com/phac-nml/mikrokondo/pull/241)
+
+### Updated
+
+- Updated GitHub actions and workflows based on those from the `nf-core` pipeline template version `4.2.2`. Fixed a few nf-core linting errors. [PR 241](https://github.com/phac-nml/mikrokondo/pull/241)
+
+## 0.10.4 - 2026-10-22
+
+### Added
+
+- A Mikrokondo-specific JSON output schema that the nf-iridanext plugin will automatically validate its output against. Currently, this schema enforcement is only enabled during testing. [PR 237](https://github.com/phac-nml/mikrokondo/pull/237)
+
+### Fixed
+
+- Added a workaround to prevent a crash when running on Nextflow version 25 in Azure environments [PR 234](https://github.com/phac-nml/mikrokondo/pull/234).
+
+### Changed
+
+- Six processes (CHECKM2,ECTYPER,MASH_SCREEN,PILON_ITER,QUAST, and REMOVE_CONTAMINANTS) were moved from `label 'process_medium'`-> `label 'process_high'` [PR 239](https://github.com/phac-nml/mikrokondo/pull/239)
+
+## 0.10.3 - 2026-08-12
+
+- Update StarAMR to version 0.12.3 [PR 227](https://github.com/phac-nml/mikrokondo/pull/227/)
+
+- Added StarAMR command-line parameters as nextflow parameters, including species specific parameter settings. [PR 220](https://github.com/phac-nml/mikrokondo/pull/220)
+
+## 0.10.2 - 2026-03-12
 
 ### Added
 
@@ -11,13 +42,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added additional raw-read output field to the IRIDANext output table `total_sequenced_reads`. [PR 215](https://github.com/phac-nml/mikrokondo/pull/215)
 
+- Added starAMR parameters to module. Including species specific parameters. [PR 220](https://github.com/phac-nml/mikrokondo/pull/220)
+
 ### Changed
 
 - Bumped `max_illumina_read_length` to 510bp. [PR 215](https://github.com/phac-nml/mikrokondo/pull/215)
 
-- Updated StarAMR to version 0.12.1 [PR 217](https://github.com/phac-nml/mikrokondo/pull/217)
+- Updated StarAMR to version 0.12.2 [PR 222](https://github.com/phac-nml/mikrokondo/pull/222)
 
 - Set nextflow version 25.10.4 to replace 'latest-everything' to confirm compatibility with next IRIDA-Next nextflow version in `.github/workflows` for nf-test. [PR 219](https://github.com/phac-nml/mikrokondo/pull/219)
+
+- Changed the name of process `IDENTIFY_POINTDB` to `IDENTIFY_STARAMR_SPECIES_PARAMS` and the script name `modules/local/select_pointfinder.nf -> modules/local/staramr_species_params.nf`. [PR 220](https://github.com/phac-nml/mikrokondo/pull/220)
+
+### Fixed
+
+- Corrected the ECTYPER parameter assignment in `nextflow.config`, switching the argument to properly assign `hpid`. [PR 225](https://github.com/phac-nml/mikrokondo/pull/225).
 
 ## 0.10.1 - 2026-2-16
 
