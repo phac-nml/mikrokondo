@@ -1250,7 +1250,6 @@ nextflow_pipeline {
                 mash_sketch = "https://github.com/phac-nml/mikrokondo/raw/dev/tests/data/databases/mash.msh"
                 dehosting_idx = "https://github.com/phac-nml/mikrokondo/raw/dev/tests/data/databases/campy.mmi"
                 kraken2_db = "$baseDir/tests/data/kraken2/test"
-                qt_min_contig_length = 1100
 
                 skip_bakta = true
                 skip_mobrecon = true
@@ -1273,6 +1272,20 @@ nextflow_pipeline {
 
             def combined_stdout = workflow.stdout.join(",")
             assert combined_stdout.contains("JSON did not match schema") == false
+
+            def iridanext_json = path("$outputDir/iridanext.output.json").json
+            def salmonella_GCA_010574725 = iridanext_json.metadata.samples.salmonella_GCA_010574725
+
+            // Using --use-full-cgmlst-db should give a single named serovar
+            assert salmonella_GCA_010574725."SISTR Serovar Antigen" == "I 1,4,[5],12:i:-"
+            assert salmonella_GCA_010574725."SISTR Serovar cgMLST" == "Typhimurium"
+            assert salmonella_GCA_010574725."SISTR Serovar" == "Typhimurium"
+            
+            assert iridanext_metadata.salmonella_GCA_000008105."SISTR cgMLST ST" == "1397181746"
+            assert iridanext_metadata.salmonella_GCA_000008105."SISTR cgMLST Found Loci" == "330"
+            assert iridanext_metadata.salmonella_GCA_000008105."SISTR cgMLST Matching Alleles" == "328"
+            assert iridanext_metadata.salmonella_GCA_000008105."SISTR QC Message" == "INFO: Number of cgMLST330 loci found (n=330)"
+            assert iridanext_metadata.salmonella_GCA_000008105."SISTR QC Status" == "PASS"
         }
     }
 
