@@ -1260,6 +1260,8 @@ nextflow_pipeline {
                 skip_staramr = true
                 skip_subtyping = false
                 skip_allele_calling = true
+                skip_mlst = true
+                skip_abricate = true
 
                 max_memory = "2.GB"
                 max_cpus = 1
@@ -1320,6 +1322,8 @@ nextflow_pipeline {
                 skip_staramr = true
                 skip_subtyping = false
                 skip_allele_calling = true
+                skip_mlst = true
+                skip_abricate = true
 
                 sr_full_cgmlst = false
 
