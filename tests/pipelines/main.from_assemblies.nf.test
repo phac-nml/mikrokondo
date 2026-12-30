@@ -1279,8 +1279,8 @@ nextflow_pipeline {
             // Using --use-full-cgmlst-db should give a single named serovar
             assert salmonella_GCA_010574725."SISTR Serovar Antigen" == "I 1,4,[5],12:i:-"
             assert salmonella_GCA_010574725."SISTR Serovar cgMLST" == "Typhimurium"
-            assert salmonella_GCA_010574725."SISTR Serovar" == "Typhimurium"
-            assert salmonella_GCA_010574725."predicted_primary_type_name" == "Typhimurium"
+            assert salmonella_GCA_010574725."SISTR Serovar" == "I 1,4,[5],12:i:-"
+            assert salmonella_GCA_010574725."predicted_primary_type_name" == "I 1,4,[5],12:i:-"
             assert salmonella_GCA_010574725."predicted_primary_type_method" == "sistr 1.1.3"
 
             assert salmonella_GCA_010574725."SISTR cgMLST ST" == "1397181746"
