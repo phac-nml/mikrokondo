@@ -1238,6 +1238,44 @@ nextflow_pipeline {
             assert iridanext_metadata.listeria_GCF_000196035."predicted_secondary_type_method" == "LISSERO 0.4.9"
         }
     }
+
+    test("Test default sistr (should include --use-full-cgmlst-db)") {
+        tag "sistr_default_full_cgmlst_db"
+        
+        when {
+            params {
+                input = "$projectDir/tests/data/samplesheets/samplesheet-assembly-salmonella-sistr.csv"
+                outdir = "$outputDir"
+
+                mash_sketch = "https://github.com/phac-nml/mikrokondo/raw/dev/tests/data/databases/mash.msh"
+                dehosting_idx = "https://github.com/phac-nml/mikrokondo/raw/dev/tests/data/databases/campy.mmi"
+                kraken2_db = "$baseDir/tests/data/kraken2/test"
+                qt_min_contig_length = 1100
+
+                skip_bakta = true
+                skip_mobrecon = true
+                skip_checkm = true
+                skip_raw_read_metrics = true
+                skip_polishing = true
+
+                skip_staramr = true
+                skip_subtyping = false
+                skip_allele_calling = true
+
+                max_memory = "2.GB"
+                max_cpus = 1
+            }
+        }
+
+        then {
+            assert workflow.success
+            assert path("$outputDir").exists()
+
+            def combined_stdout = workflow.stdout.join(",")
+            assert combined_stdout.contains("JSON did not match schema") == false
+        }
+    }
+
     test("Test starting from concatemers Vibrio cholerae pass") {
         tag "from_assemblies_vibrio"
 
