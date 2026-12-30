@@ -1280,12 +1280,14 @@ nextflow_pipeline {
             assert salmonella_GCA_010574725."SISTR Serovar Antigen" == "I 1,4,[5],12:i:-"
             assert salmonella_GCA_010574725."SISTR Serovar cgMLST" == "Typhimurium"
             assert salmonella_GCA_010574725."SISTR Serovar" == "Typhimurium"
+            assert salmonella_GCA_010574725."predicted_primary_type_name" == "Typhimurium"
+            assert salmonella_GCA_010574725."predicted_primary_type_method" == "sistr 1.1.3"
 
-            assert iridanext_metadata.salmonella_GCA_000008105."SISTR cgMLST ST" == "1397181746"
-            assert iridanext_metadata.salmonella_GCA_000008105."SISTR cgMLST Found Loci" == "330"
-            assert iridanext_metadata.salmonella_GCA_000008105."SISTR cgMLST Matching Alleles" == "328"
-            assert iridanext_metadata.salmonella_GCA_000008105."SISTR QC Message" == "INFO: Number of cgMLST330 loci found (n=330)"
-            assert iridanext_metadata.salmonella_GCA_000008105."SISTR QC Status" == "PASS"
+            assert salmonella_GCA_010574725."SISTR cgMLST ST" == "1397181746"
+            assert salmonella_GCA_010574725."SISTR cgMLST Found Loci" == "330"
+            assert salmonella_GCA_010574725."SISTR cgMLST Matching Alleles" == "328"
+            assert salmonella_GCA_010574725."SISTR QC Message" == "INFO: Number of cgMLST330 loci found (n=330)"
+            assert salmonella_GCA_010574725."SISTR QC Status" == "PASS"
         }
     }
 
@@ -1330,14 +1332,16 @@ nextflow_pipeline {
 
             // Using --use-full-cgmlst-db should give a single named serovar
             assert salmonella_GCA_010574725."SISTR Serovar Antigen" == "I 1,4,[5],12:i:-"
-            assert salmonella_GCA_010574725."SISTR Serovar cgMLST" == "Typhimurium"
-            assert salmonella_GCA_010574725."SISTR Serovar" == "Typhimurium"
+            assert salmonella_GCA_010574725."SISTR Serovar cgMLST" == "I 1,4,[5],12:i:-"
+            assert salmonella_GCA_010574725."SISTR Serovar" == "I 1,4,[5],12:i:-"
+            assert salmonella_GCA_010574725."predicted_primary_type_name" == "I 1,4,[5],12:i:-"
+            assert salmonella_GCA_010574725."predicted_primary_type_method" == "sistr 1.1.3"
             
-            assert iridanext_metadata.salmonella_GCA_000008105."SISTR cgMLST ST" == "1397181746"
-            assert iridanext_metadata.salmonella_GCA_000008105."SISTR cgMLST Found Loci" == "330"
-            assert iridanext_metadata.salmonella_GCA_000008105."SISTR cgMLST Matching Alleles" == "328"
-            assert iridanext_metadata.salmonella_GCA_000008105."SISTR QC Message" == "INFO: Number of cgMLST330 loci found (n=330)"
-            assert iridanext_metadata.salmonella_GCA_000008105."SISTR QC Status" == "PASS"
+            assert salmonella_GCA_010574725."SISTR cgMLST ST" == "844575278"
+            assert salmonella_GCA_010574725."SISTR cgMLST Found Loci" == "330"
+            assert salmonella_GCA_010574725."SISTR cgMLST Matching Alleles" == "324"
+            assert salmonella_GCA_010574725."SISTR QC Message" == "INFO: Number of cgMLST330 loci found (n=330)"
+            assert salmonella_GCA_010574725."SISTR QC Status" == "PASS"
         }
     }
 
